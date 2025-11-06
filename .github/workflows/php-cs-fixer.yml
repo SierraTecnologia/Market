@@ -1,23 +1,42 @@
-name: Check & fix styling
+name: PHP CS Fixer (Auto-fix)
 
-on: [push]
+# This workflow automatically fixes code style issues
+# Main style checks are in ci.yml
+
+on:
+  push:
+    branches: [ develop, 'claude/**' ]
+  pull_request:
+    branches: [ develop ]
 
 jobs:
   php-cs-fixer:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.2
+          extensions: mbstring, intl
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Run PHP CS Fixer
-        uses: docker://oskarstark/php-cs-fixer-ga
-        with:
-          args: --config=.php_cs.dist --allow-risky=yes
+        run: vendor/bin/php-cs-fixer fix --allow-risky=yes
 
       - name: Commit changes
-        uses: stefanzweifel/git-auto-commit-action@v4
+        uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: Fix styling
+          commit_message: "style: fix code style (PHP CS Fixer)"
+          commit_options: '--no-verify'
