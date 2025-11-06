@@ -1,0 +1,20 @@
+parameters:
+    level: 8
+    paths:
+        - src
+    excludePaths:
+        - src/Console/Kernel.php
+        - src/Exceptions/Handler.php
+    checkMissingIterableValueType: false
+    checkGenericClassInNonGenericObjectType: false
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # Laravel facades and magic methods
+        - '#Call to an undefined method Illuminate\\Support\\Facades\\[a-zA-Z]+::[a-zA-Z]+\(\)#'
+        - '#Call to an undefined static method Illuminate\\Database\\Eloquent\\Model::[a-zA-Z]+\(\)#'
+        # Dynamic properties in Laravel models
+        - '#Access to an undefined property [a-zA-Z\\]+::\$[a-zA-Z]+#'
+        # Laravel request and validation
+        - '#Method [a-zA-Z\\]+Request::[a-zA-Z]+\(\) has no return type specified#'
+        # Mixed type from config/helpers
+        - '#Parameter \#[0-9]+ \$[a-zA-Z]+ of function config expects string, mixed given#'

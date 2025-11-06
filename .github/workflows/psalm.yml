@@ -1,33 +1,47 @@
-name: Psalm
+name: Psalm (Static Analysis)
+
+# This workflow runs Psalm static analysis
+# Main static analysis checks are in ci.yml
 
 on:
   push:
+    branches: [ main, develop ]
     paths:
       - '**.php'
-      - 'psalm.xml.dist'
+      - 'psalm.xml'
+      - 'composer.json'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - '**.php'
+      - 'psalm.xml'
 
 jobs:
   psalm:
-    name: psalm
+    name: Psalm Analysis
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v2
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '7.4'
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick
+          php-version: 8.2
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv
           coverage: none
 
       - name: Cache composer dependencies
-        uses: actions/cache@v2
+        uses: actions/cache@v3
         with:
           path: vendor
-          key: composer-${{ hashFiles('composer.lock') }}
+          key: composer-psalm-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-psalm-
 
-      - name: Run composer install
-        run: composer install -n --prefer-dist
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Run psalm
-        run: ./vendor/bin/psalm
+      - name: Run Psalm
+        run: vendor/bin/psalm --output-format=github --shepherd --stats

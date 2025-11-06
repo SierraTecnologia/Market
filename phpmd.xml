@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<ruleset name="Market PHPMD Ruleset"
+         xmlns="http://pmd.sf.net/ruleset/1.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sf.net/ruleset/1.0.0 http://pmd.sf.net/ruleset_xml_schema.xsd"
+         xsi:noNamespaceSchemaLocation="http://pmd.sf.net/ruleset_xml_schema.xsd">
+    <description>
+        Custom PHPMD ruleset for SierraTecnologia Market package
+        Laravel-friendly configuration
+    </description>
+
+    <!-- Import Clean Code Rules -->
+    <rule ref="rulesets/cleancode.xml">
+        <!-- Laravel uses static methods extensively -->
+        <exclude name="StaticAccess"/>
+        <!-- Eloquent models use else expressions -->
+        <exclude name="ElseExpression"/>
+        <!-- Laravel uses boolean flags in some methods -->
+        <exclude name="BooleanArgumentFlag"/>
+    </rule>
+
+    <!-- Import Code Size Rules -->
+    <rule ref="rulesets/codesize.xml">
+        <!-- Laravel controllers can have many dependencies -->
+        <exclude name="TooManyPublicMethods"/>
+        <exclude name="ExcessiveParameterList"/>
+    </rule>
+
+    <!-- Increase thresholds for Laravel -->
+    <rule ref="rulesets/codesize.xml/CyclomaticComplexity">
+        <properties>
+            <property name="reportLevel" value="15"/>
+        </properties>
+    </rule>
+
+    <rule ref="rulesets/codesize.xml/NPathComplexity">
+        <properties>
+            <property name="minimum" value="300"/>
+        </properties>
+    </rule>
+
+    <rule ref="rulesets/codesize.xml/ExcessiveMethodLength">
+        <properties>
+            <property name="minimum" value="150"/>
+        </properties>
+    </rule>
+
+    <rule ref="rulesets/codesize.xml/ExcessiveClassLength">
+        <properties>
+            <property name="minimum" value="1500"/>
+        </properties>
+    </rule>
+
+    <!-- Import Controversial Rules (selectively) -->
+    <rule ref="rulesets/controversial.xml/Superglobals"/>
+
+    <!-- Import Design Rules -->
+    <rule ref="rulesets/design.xml">
+        <!-- Laravel facades and services use exit/eval patterns -->
+        <exclude name="ExitExpression"/>
+        <exclude name="EvalExpression"/>
+        <!-- Laravel uses goto in some core features -->
+        <exclude name="GotoStatement"/>
+    </rule>
+
+    <!-- Import Naming Rules -->
+    <rule ref="rulesets/naming.xml">
+        <!-- Laravel uses short variable names like $e for exceptions -->
+        <exclude name="ShortVariable"/>
+        <!-- Allow long variable names for readability -->
+        <exclude name="LongVariable"/>
+    </rule>
+
+    <!-- Import Unused Code Rules -->
+    <rule ref="rulesets/unusedcode.xml">
+        <!-- Laravel request classes often have unused parameters -->
+        <exclude name="UnusedFormalParameter"/>
+    </rule>
+</ruleset>
